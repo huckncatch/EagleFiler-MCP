@@ -8,7 +8,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 
 import { libraryTools, handleListLibraries, handleOpenLibrary } from './tools/libraries.js';
-import { recordTools, handleListRecords, handleGetRecord, handleSearch, handleSearchByTags } from './tools/records.js';
+import { recordTools, handleListRecords, handleGetRecord, handleSearch, handleSearchByTags, handleFindQuickenLinks } from './tools/records.js';
 import { metadataTools, handleSetTags, handleSetNote, handleFlagRecord, handleSetLabel, handleMarkRead,
   handleRenameRecord, handleListTags, handleTagRecords, handleRenameTag } from './tools/metadata.js';
 import { importTools, handleImportUrl, handleImportText, handleImportFile, handleAddFolder, handleMoveRecord, handleMoveToLibrary, handleTrashRecord } from './tools/import.js';
@@ -22,6 +22,7 @@ const handlers: Record<string, (args: unknown) => Promise<unknown>> = {
   get_record:       handleGetRecord,
   search:           handleSearch,
   search_by_tags:   handleSearchByTags,
+  find_quicken_links: handleFindQuickenLinks,
   set_tags:         handleSetTags,
   set_note:         handleSetNote,
   flag_record:      handleFlagRecord,

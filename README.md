@@ -67,6 +67,7 @@ All tools accept either a short name (`"main"`) or an absolute path to the `.efl
 | `get_record` | Get full details of a record by GUID (metadata, tags, note, file path, URL) |
 | `search` | Full-text search of the whole library; supports EagleFiler query syntax including `tag:tagname`. Runs in the background when EagleFiler's Always Search All Records is on; otherwise brings EagleFiler to the front and selects the library's Records source |
 | `search_by_tags` | Find records matching ALL specified tags (AND semantics) |
+| `find_quicken_links` | Find the records whose notes hold each of a list of Quicken link tokens (`QTX006381`), in one call; returns each record's note text. Searches `main` and `archive` by default and keeps EagleFiler in the background |
 
 ### Metadata
 
@@ -107,7 +108,7 @@ src/
   dispatcher.ts     # runs osascript with a named script + argv
   tools/
     libraries.ts    # list_libraries, open_library
-    records.ts      # list_records, get_record, search, search_by_tags
+    records.ts      # list_records, get_record, search, search_by_tags, find_quicken_links
     metadata.ts     # set_tags, set_note, flag_record, set_label, mark_read,
                     # rename_record, list_tags, tag_records, rename_tag
     import.ts       # import_url, import_text, import_file, add_folder, move_record,

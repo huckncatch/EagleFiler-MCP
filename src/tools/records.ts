@@ -28,6 +28,31 @@ const SearchByTagsInput = z.object({
   offset: z.number().int().min(0).optional().default(0),
 });
 
+const FindQuickenLinksInput = z.object({
+  tokens: z.array(z.string().regex(/^QTX\d{6,}$/, 'Token must be QTX and a zero-padded id, such as QTX006381')).min(1).max(1000),
+  libraries: z.array(z.string()).min(1).optional().default(['main', 'archive']),
+});
+
+type NotedRecord = { guid: string; title: string; note_text: string };
+
+export async function handleFindQuickenLinks(args: unknown) {
+  const { tokens, libraries } = FindQuickenLinksInput.parse(args);
+  const uniqueTokens = [...new Set(tokens)];
+  const paths = libraries.map((library) => resolveLibrary(library));
+
+  const noted: Array<NotedRecord & { library: string }> = [];
+  for (let i = 0; i < libraries.length; i++) {
+    const data = (await run('find_quicken_links', [paths[i]])) as { records: NotedRecord[] };
+    for (const rec of data.records) noted.push({ library: libraries[i], ...rec });
+  }
+
+  const results = uniqueTokens.map((token) => {
+    const pattern = new RegExp(`\\b${token}\\b`);
+    return { token, records: noted.filter((rec) => pattern.test(rec.note_text)) };
+  });
+  return { results };
+}
+
 export async function handleListRecords(args: unknown) {
   const { library, folder_guid, limit, offset } = ListRecordsInput.parse(args);
   return run('list_records', [resolveLibrary(library), folder_guid, String(limit), String(offset)]);
@@ -90,6 +115,19 @@ export const recordTools = [
         offset: { type: 'integer', default: 0, minimum: 0, description: 'Number of records to skip' },
       },
       required: ['library', 'query'],
+    },
+  },
+  {
+    name: 'find_quicken_links',
+    description:
+      'Find the records linked to Quicken transactions, for many tokens in one call. A token is QTX and the Quicken search_transactions id padded to 6 digits (QTX006381); it matches as a whole word in record notes. Reads notes directly, so EagleFiler stays in the background. Trashed records are left out. Returns results[] in token order: { token, records[] }, each record with library, guid, title and note_text; records is empty when no note has the token.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tokens: { type: 'array', items: { type: 'string', pattern: '^QTX\\d{6,}$' }, minItems: 1, maxItems: 1000, description: 'Quicken link tokens, such as QTX006381' },
+        libraries: { type: 'array', items: { type: 'string' }, minItems: 1, default: ['main', 'archive'], description: 'Short library names or full paths to search (default: main and archive)' },
+      },
+      required: ['tokens'],
     },
   },
   {
