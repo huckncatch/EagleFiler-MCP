@@ -4,7 +4,7 @@ vi.mock('../../src/dispatcher.js', () => ({ run: vi.fn() }));
 
 import * as dispatcher from '../../src/dispatcher.js';
 import {
-  handleSetTags, handleSetNote, handleFlagRecord,
+  handleSetTags, handleSetNote, handleAppendNote, handleFlagRecord,
   handleSetLabel, handleMarkRead, metadataTools,
   handleRenameRecord, handleListTags, handleTagRecords, handleRenameTag,
 } from '../../src/tools/metadata.js';
@@ -29,6 +29,23 @@ describe('handleSetNote', () => {
     expect(args[0]).toContain('main.eflibrary');
     expect(args[1]).toBe('g');
     expect(args[2]).toBe('My note');
+  });
+});
+
+describe('handleAppendNote', () => {
+  it('runs append_note with library path, guid, and text', async () => {
+    mockRun.mockResolvedValue({ guid: 'g', note: 'old\nnew' });
+    await handleAppendNote({ library: 'main', guid: 'g', text: 'new' });
+    expect(mockRun.mock.calls[0][0]).toBe('append_note');
+    const args = mockRun.mock.calls[0][1];
+    expect(args[0]).toContain('main.eflibrary');
+    expect(args[1]).toBe('g');
+    expect(args[2]).toBe('new');
+  });
+
+  it('rejects empty text', async () => {
+    await expect(handleAppendNote({ library: 'main', guid: 'g', text: '' })).rejects.toThrow();
+    expect(mockRun).not.toHaveBeenCalled();
   });
 });
 
@@ -68,7 +85,7 @@ describe('handleMarkRead', () => {
 });
 
 describe('metadataTools', () => {
-  it('exports 9 tools', () => expect(metadataTools).toHaveLength(9));
+  it('exports 10 tools', () => expect(metadataTools).toHaveLength(10));
 });
 
 describe('handleRenameRecord', () => {

@@ -6,6 +6,7 @@ const LibGuid = { library: z.string(), guid: z.string() };
 
 const SetTagsInput = z.object({ ...LibGuid, tags: z.array(z.string()) });
 const SetNoteInput = z.object({ ...LibGuid, text: z.string() });
+const AppendNoteInput = z.object({ ...LibGuid, text: z.string().min(1) });
 const FlagInput = z.object({ ...LibGuid, flagged: z.boolean() });
 const SetLabelInput = z.object({ ...LibGuid, label: z.number().int().min(0).max(7) });
 const MarkReadInput = z.object({ ...LibGuid, read: z.boolean() });
@@ -35,6 +36,11 @@ export async function handleSetTags(args: unknown) {
 export async function handleSetNote(args: unknown) {
   const { library, guid, text } = SetNoteInput.parse(args);
   return run('set_note', [resolveLibrary(library), guid, text]);
+}
+
+export async function handleAppendNote(args: unknown) {
+  const { library, guid, text } = AppendNoteInput.parse(args);
+  return run('append_note', [resolveLibrary(library), guid, text]);
 }
 
 export async function handleFlagRecord(args: unknown) {
@@ -96,13 +102,26 @@ export const metadataTools = [
   },
   {
     name: 'set_note',
-    description: 'Write plain-text note on a record (stored as RTF by EagleFiler).',
+    description: 'Write plain-text note on a record (stored as RTF by EagleFiler). Replaces the whole note and its formatting; use append_note to add to a note.',
     inputSchema: {
       type: 'object',
       properties: {
         library: { type: 'string', description: 'Short library name or full path' },
         guid: { type: 'string', description: 'Record GUID' },
         text: { type: 'string', description: 'Note text content' },
+      },
+      required: ['library', 'guid', 'text'],
+    },
+  },
+  {
+    name: 'append_note',
+    description: "Add text to the end of a record's note and keep what is there, formatting included. Starts a new line unless the note already ends with one. Creates the note when the record has none. Returns the whole note text.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        library: { type: 'string', description: 'Short library name or full path' },
+        guid: { type: 'string', description: 'Record GUID' },
+        text: { type: 'string', description: 'Text to append' },
       },
       required: ['library', 'guid', 'text'],
     },

@@ -9,7 +9,7 @@ import {
 
 import { libraryTools, handleListLibraries, handleOpenLibrary } from './tools/libraries.js';
 import { recordTools, handleListRecords, handleGetRecord, handleSearch, handleSearchByTags, handleFindQuickenLinks } from './tools/records.js';
-import { metadataTools, handleSetTags, handleSetNote, handleFlagRecord, handleSetLabel, handleMarkRead,
+import { metadataTools, handleSetTags, handleSetNote, handleAppendNote, handleFlagRecord, handleSetLabel, handleMarkRead,
   handleRenameRecord, handleListTags, handleTagRecords, handleRenameTag } from './tools/metadata.js';
 import { importTools, handleImportUrl, handleImportText, handleImportFile, handleAddFolder, handleMoveRecord, handleMoveToLibrary, handleTrashRecord } from './tools/import.js';
 
@@ -25,6 +25,7 @@ const handlers: Record<string, (args: unknown) => Promise<unknown>> = {
   find_quicken_links: handleFindQuickenLinks,
   set_tags:         handleSetTags,
   set_note:         handleSetNote,
+  append_note:      handleAppendNote,
   flag_record:      handleFlagRecord,
   set_label:        handleSetLabel,
   mark_read:        handleMarkRead,

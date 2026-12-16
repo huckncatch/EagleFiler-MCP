@@ -86,6 +86,11 @@ title to the filename, and a file rename then changes the title. Setting any
 non-blank title unlinks it, even a title equal to the filename. Setting a title
 never renames the file. No property shows whether a title is linked.
 
+**Notes**: notes are RTF files. `note text` writes plain text and drops the
+formatting. `append_note` reads `note RTF`, appends with `NSAttributedString`
+(AppKit) in the last character's font, and writes `note RTF` back. `note RTF`
+leaves out embedded attachments, so `append_note` refuses an RTFD note.
+
 **Tags**: tags are flat. A record count from `every library record of tag`
 leaves out trashed records. Adding a tag name in a different case makes a new
 tag, so `tag_records` reuses the existing spelling. Renaming a tag onto an

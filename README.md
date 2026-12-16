@@ -74,7 +74,8 @@ All tools accept either a short name (`"main"`) or an absolute path to the `.efl
 | Tool | Description |
 | ---- | ----------- |
 | `set_tags` | Replace a record's tag set (provide the complete desired list) |
-| `set_note` | Write a plain-text note on a record |
+| `set_note` | Write a plain-text note on a record; replaces the whole note |
+| `append_note` | Add text to the end of a record's note on a new line; keeps the note and its formatting |
 | `flag_record` | Flag or unflag a record |
 | `set_label` | Set label colour (0=none 1=grey 2=green 3=purple 4=blue 5=yellow 6=red 7=orange) |
 | `mark_read` | Mark a record as read or unread |
@@ -109,7 +110,7 @@ src/
   tools/
     libraries.ts    # list_libraries, open_library
     records.ts      # list_records, get_record, search, search_by_tags, find_quicken_links
-    metadata.ts     # set_tags, set_note, flag_record, set_label, mark_read,
+    metadata.ts     # set_tags, set_note, append_note, flag_record, set_label, mark_read,
                     # rename_record, list_tags, tag_records, rename_tag
     import.ts       # import_url, import_text, import_file, add_folder, move_record,
                     # move_to_library, trash_record
