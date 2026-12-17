@@ -15,11 +15,11 @@ describe('handleListLibraries', () => {
   it('calls list_libraries with JSON-encoded known map', async () => {
     mockRun.mockResolvedValue({ open: [], known: [] });
     await handleListLibraries({});
-    expect(mockRun).toHaveBeenCalledWith('list_libraries', [expect.stringContaining('"main"')]);
+    expect(mockRun).toHaveBeenCalledWith('list_libraries', [expect.stringContaining('"docs"')]);
   });
 
   it('returns open and known arrays', async () => {
-    const fakeData = { open: [{ name: 'main' }], known: [] };
+    const fakeData = { open: [{ name: 'docs' }], known: [] };
     mockRun.mockResolvedValue(fakeData);
     const result = await handleListLibraries({});
     expect(result).toEqual(fakeData);
@@ -33,8 +33,8 @@ describe('handleOpenLibrary', () => {
 
   it('resolves short name and calls open_library', async () => {
     mockRun.mockResolvedValue({ path: '/some/path', already_open: false });
-    await handleOpenLibrary({ name: 'main' });
-    expect(mockRun).toHaveBeenCalledWith('open_library', [expect.stringContaining('main.eflibrary')]);
+    await handleOpenLibrary({ name: 'docs' });
+    expect(mockRun).toHaveBeenCalledWith('open_library', [expect.stringContaining('docs.eflibrary')]);
   });
 });
 

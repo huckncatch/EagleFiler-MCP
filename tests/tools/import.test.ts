@@ -17,19 +17,19 @@ beforeEach(() => vi.clearAllMocks());
 describe('handleImportUrl', () => {
   it('defaults format to webarchive', async () => {
     mockRun.mockResolvedValue({ guid: 'g', title: 't' });
-    await handleImportUrl({ library: 'main', url: 'https://example.com' });
+    await handleImportUrl({ library: 'docs', url: 'https://example.com' });
     expect(mockRun.mock.calls[0][1][2]).toBe('webarchive');
   });
 
   it('rejects invalid format', async () => {
     await expect(
-      handleImportUrl({ library: 'main', url: 'https://x.com', format: 'gif' })
+      handleImportUrl({ library: 'docs', url: 'https://x.com', format: 'gif' })
     ).rejects.toThrow();
   });
 
   it('passes empty string for missing folder_guid', async () => {
     mockRun.mockResolvedValue({ guid: 'g', title: 't' });
-    await handleImportUrl({ library: 'main', url: 'https://x.com' });
+    await handleImportUrl({ library: 'docs', url: 'https://x.com' });
     expect(mockRun.mock.calls[0][1][3]).toBe('');
   });
 });
@@ -37,7 +37,7 @@ describe('handleImportUrl', () => {
 describe('handleImportText', () => {
   it('passes text, title and empty folder_guid', async () => {
     mockRun.mockResolvedValue({ guid: 'g', title: 'My Note' });
-    await handleImportText({ library: 'main', text: 'Hello', title: 'My Note' });
+    await handleImportText({ library: 'docs', text: 'Hello', title: 'My Note' });
     const args = mockRun.mock.calls[0][1];
     expect(args[1]).toBe('Hello');
     expect(args[2]).toBe('My Note');
@@ -52,7 +52,7 @@ describe('handleImportFile', () => {
 
   it('moves by default and passes empty metadata', async () => {
     mockRun.mockResolvedValue([{ path: file, guid: 'g', title: 'a' }]);
-    await handleImportFile({ library: 'main', paths: [file] });
+    await handleImportFile({ library: 'docs', paths: [file] });
     expect(mockRun.mock.calls[0][0]).toBe('import_file');
     const args = mockRun.mock.calls[0][1];
     expect(args[1]).toBe(JSON.stringify([file]));
@@ -61,7 +61,7 @@ describe('handleImportFile', () => {
 
   it('passes tags, note and delete_source false', async () => {
     mockRun.mockResolvedValue([]);
-    await handleImportFile({ library: 'main', paths: [file], tags: ['receipt'], note: 'n', delete_source: false });
+    await handleImportFile({ library: 'docs', paths: [file], tags: ['receipt'], note: 'n', delete_source: false });
     expect(mockRun.mock.calls[0][1].slice(3)).toEqual(['["receipt"]', 'n', 'false']);
   });
 
@@ -70,7 +70,7 @@ describe('handleImportFile', () => {
     fs.writeFileSync(home, 'x');
     try {
       mockRun.mockResolvedValue([]);
-      await handleImportFile({ library: 'main', paths: ['~/.ef-import-test'] });
+      await handleImportFile({ library: 'docs', paths: ['~/.ef-import-test'] });
       expect(mockRun.mock.calls[0][1][1]).toBe(JSON.stringify([home]));
     } finally {
       fs.unlinkSync(home);
@@ -78,16 +78,16 @@ describe('handleImportFile', () => {
   });
 
   it('rejects a missing file before calling run', async () => {
-    await expect(handleImportFile({ library: 'main', paths: [path.join(tmp, 'nope.pdf')] })).rejects.toThrow(/not found/);
+    await expect(handleImportFile({ library: 'docs', paths: [path.join(tmp, 'nope.pdf')] })).rejects.toThrow(/not found/);
     expect(mockRun).not.toHaveBeenCalled();
   });
 
   it('rejects a relative path', async () => {
-    await expect(handleImportFile({ library: 'main', paths: ['a.pdf'] })).rejects.toThrow(/absolute/);
+    await expect(handleImportFile({ library: 'docs', paths: ['a.pdf'] })).rejects.toThrow(/absolute/);
   });
 
   it('rejects an empty path list', async () => {
-    await expect(handleImportFile({ library: 'main', paths: [] })).rejects.toThrow();
+    await expect(handleImportFile({ library: 'docs', paths: [] })).rejects.toThrow();
   });
 
   it('rejects a file inside the library folder', async () => {
@@ -105,14 +105,14 @@ describe('handleImportFile', () => {
 describe('handleAddFolder', () => {
   it('passes empty parent_guid when not provided', async () => {
     mockRun.mockResolvedValue({ guid: 'g', name: 'New' });
-    await handleAddFolder({ library: 'main', name: 'New' });
+    await handleAddFolder({ library: 'docs', name: 'New' });
     expect(mockRun.mock.calls[0][1][2]).toBe('');
   });
 });
 
 describe('handleMoveRecord', () => {
   it('requires target_folder_guid', async () => {
-    await expect(handleMoveRecord({ library: 'main', guid: 'g' })).rejects.toThrow();
+    await expect(handleMoveRecord({ library: 'docs', guid: 'g' })).rejects.toThrow();
   });
 });
 
@@ -123,16 +123,16 @@ describe('importTools', () => {
 describe('handleMoveToLibrary', () => {
   it('passes both library paths and an empty folder guid', async () => {
     mockRun.mockResolvedValue({});
-    await handleMoveToLibrary({ library: 'main', guid: 'g', target_library: 'archive' });
+    await handleMoveToLibrary({ library: 'docs', guid: 'g', target_library: 'archive' });
     const args = mockRun.mock.calls[0][1];
-    expect(args[0]).toContain('main.eflibrary');
+    expect(args[0]).toContain('docs.eflibrary');
     expect(args[1]).toBe('g');
     expect(args[2]).toContain('archive.eflibrary');
     expect(args[3]).toBe('');
   });
 
   it('refuses the same library as source and target', async () => {
-    await expect(handleMoveToLibrary({ library: 'main', guid: 'g', target_library: 'main' })).rejects.toThrow();
+    await expect(handleMoveToLibrary({ library: 'docs', guid: 'g', target_library: 'docs' })).rejects.toThrow();
     expect(mockRun).not.toHaveBeenCalled();
   });
 });

@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { run } from '../dispatcher.js';
-import { resolveLibrary, KNOWN_LIBRARIES } from '../libraries.js';
+import { resolveLibrary, knownLibraries } from '../libraries.js';
 
 const OpenLibraryInput = z.object({ name: z.string() });
 
 export async function handleListLibraries(_args: unknown) {
-  return run('list_libraries', [JSON.stringify(KNOWN_LIBRARIES)]);
+  return run('list_libraries', [JSON.stringify(knownLibraries())]);
 }
 
 export async function handleOpenLibrary(args: unknown) {
@@ -24,7 +24,7 @@ export const libraryTools = [
   {
     name: 'open_library',
     description:
-      'Open an EagleFiler library. Accepts a short name (e.g. "main", "development") or full path. No-op if already open.',
+      'Open an EagleFiler library. Accepts a short name (e.g. "docs") or full path. No-op if already open.',
     inputSchema: {
       type: 'object',
       properties: {

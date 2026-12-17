@@ -36,19 +36,22 @@ Or in Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_confi
 
 ## Configuration
 
-Known libraries are defined in `src/libraries.ts`. Edit `KNOWN_LIBRARIES` to match your library paths:
+The server reads its library map from `~/.config/eaglefiler-mcp/libraries.json`. Set `EAGLEFILER_LIBRARIES` to read another file. The server reads the file on each call, so an edit needs no rebuild or restart.
 
-```ts
-export const KNOWN_LIBRARIES: Record<string, string> = {
-  main:        '/Users/you/EagleFiler/main/main.eflibrary',
-  archive: '/Users/you/EagleFiler/archive/archive.eflibrary',
-  // ...
-};
+```json
+{
+  "libraries": {
+    "docs": "~/EagleFiler/docs/docs.eflibrary",
+    "archive": "/Volumes/Data/EagleFiler/archive/archive.eflibrary"
+  },
+  "quickenLinkLibraries": ["docs"]
+}
 ```
 
-After editing, rebuild: `npm run build`.
+- `libraries` maps a short name to the path of its `.eflibrary` file. A path can start with `~/`.
+- `quickenLinkLibraries` lists the libraries that `find_quicken_links` searches by default. Without it, the tool searches every library in `libraries`.
 
-All tools accept either a short name (`"main"`) or an absolute path to the `.eflibrary` file.
+Without the file, the map is empty. All tools accept a short name from the map (`"docs"`) or an absolute or `~/` path to the `.eflibrary` file.
 
 ## Tools
 
@@ -67,7 +70,7 @@ All tools accept either a short name (`"main"`) or an absolute path to the `.efl
 | `get_record` | Get full details of a record by GUID (metadata, tags, note, file path, URL) |
 | `search` | Full-text search of the whole library; supports EagleFiler query syntax including `tag:tagname`. Runs in the background when EagleFiler's Always Search All Records is on; otherwise brings EagleFiler to the front and selects the library's Records source |
 | `search_by_tags` | Find records matching ALL specified tags (AND semantics) |
-| `find_quicken_links` | Find the records whose notes hold each of a list of Quicken link tokens (`QTX006381`), in one call; returns each record's note text. Searches `main` and `archive` by default and keeps EagleFiler in the background |
+| `find_quicken_links` | Find the records whose notes hold each of a list of Quicken link tokens (`QTX006381`), in one call; returns each record's note text. Searches the config's `quickenLinkLibraries` by default and keeps EagleFiler in the background |
 
 ### Metadata
 
@@ -105,7 +108,7 @@ All tools accept either a short name (`"main"`) or an absolute path to the `.efl
 ```text
 src/
   index.ts          # MCP server entry point, tool dispatch
-  libraries.ts      # KNOWN_LIBRARIES map, resolveLibrary()
+  libraries.ts      # reads the library map, resolveLibrary()
   dispatcher.ts     # runs osascript with a named script + argv
   tools/
     libraries.ts    # list_libraries, open_library
@@ -140,17 +143,17 @@ npm run test:watch  # watch mode
 Scripts can be tested directly:
 
 ```bash
-# List records from the main library
+# List records from a library
 osascript scripts/list_records.applescript \
-  '/path/to/main.eflibrary' '' 10 0
+  '/path/to/docs.eflibrary' '' 10 0
 
 # Search
 osascript scripts/search.applescript \
-  '/path/to/main.eflibrary' 'tag:receipt' 10 0
+  '/path/to/docs.eflibrary' 'tag:receipt' 10 0
 
 # List libraries (pass known libraries as JSON)
 osascript scripts/list_libraries.applescript \
-  '{"main":"/path/to/main.eflibrary"}'
+  '{"docs":"/path/to/docs.eflibrary"}'
 ```
 
 ## License

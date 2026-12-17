@@ -16,7 +16,7 @@ Run one AppleScript directly to test it without the server:
 
 ```bash
 osascript scripts/search.applescript \
-  ~/EagleFiler/main/main.eflibrary 'tag:receipt' 10 0
+  /path/to/docs.eflibrary 'tag:receipt' 10 0
 ```
 
 ## Architecture
@@ -37,15 +37,17 @@ EagleFiler app through AppleScript. macOS only.
   each call and waits up to 5 seconds for the process. After a launch it waits
   up to 10 more seconds for EagleFiler to reopen its libraries: the process
   starts before the libraries open, and a call in that gap sees none open.
-- **`src/libraries.ts`**: `KNOWN_LIBRARIES` maps short names to `.eflibrary`
-  paths under `~/EagleFiler`. `resolveLibrary()` also accepts an
-  absolute or `~/` path.
+- **`src/libraries.ts`**: reads the library map (short name to `.eflibrary`
+  path) from `~/.config/eaglefiler-mcp/libraries.json`, or the file in
+  `EAGLEFILER_LIBRARIES`, on each call. `resolveLibrary()` also accepts an
+  absolute or `~/` path. The map stays out of the repo: the repo is public. On
+  this Mac, chezmoi manages the file in `~/config`.
 - **`scripts/*.applescript`**: one script per tool.
 
 ## Key Conventions
 
 **Build and reload**: The server runs `dist/index.js`, which is gitignored. Run
-`npm run build` after any change in `src/`, including `KNOWN_LIBRARIES`. The
+`npm run build` after any change in `src/`. The
 dispatcher reads the scripts from `scripts/` at runtime, so a script edit needs
 no build. A running server keeps the code it loaded at start: reconnect
 `eaglefiler` (`/mcp`) or start a new session to load a new build. Claude
