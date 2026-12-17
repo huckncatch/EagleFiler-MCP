@@ -93,6 +93,12 @@ formatting. `append_note` reads `note RTF`, appends with `NSAttributedString`
 (AppKit) in the last character's font, and writes `note RTF` back. `note RTF`
 leaves out embedded attachments, so `append_note` refuses an RTFD note.
 
+**Record text**: `text content of` a record is the text EagleFiler extracts for
+its index (PDF, RTF, HTML, web archive, e-mail); a file with no text gives an
+empty string. EagleFiler stops the read after `TextToolScriptTimeout` (10 s by
+default). `get_record_text` cuts the text inside the script: `execFile` in the
+dispatcher keeps the default `maxBuffer` (1 MB), so a full large PDF would fail.
+
 **Tags**: tags are flat. A record count from `every library record of tag`
 leaves out trashed records. Adding a tag name in a different case makes a new
 tag, so `tag_records` reuses the existing spelling. Renaming a tag onto an

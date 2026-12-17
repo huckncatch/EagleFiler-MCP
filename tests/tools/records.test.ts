@@ -9,6 +9,7 @@ import * as dispatcher from '../../src/dispatcher.js';
 import {
   handleListRecords,
   handleGetRecord,
+  handleGetRecordText,
   handleSearch,
   handleSearchByTags,
   handleFindQuickenLinks,
@@ -60,6 +61,51 @@ describe('handleGetRecord', () => {
 
   it('rejects missing guid', async () => {
     await expect(handleGetRecord({ library: 'docs' })).rejects.toThrow();
+  });
+});
+
+describe('handleGetRecordText', () => {
+  it('passes library path, guid and default max_chars/offset', async () => {
+    mockRun.mockResolvedValue({});
+    await handleGetRecordText({ library: 'docs', guid: 'test-guid' });
+    expect(mockRun).toHaveBeenCalledWith('get_record_text', [
+      expect.stringContaining('docs.eflibrary'),
+      'test-guid',
+      '20000',
+      '0',
+    ]);
+  });
+
+  it('passes max_chars and offset as strings', async () => {
+    mockRun.mockResolvedValue({});
+    await handleGetRecordText({ library: 'docs', guid: 'g', max_chars: 500, offset: 1000 });
+    expect(mockRun).toHaveBeenCalledWith('get_record_text', [expect.any(String), 'g', '500', '1000']);
+  });
+
+  it('returns the script data unchanged', async () => {
+    const data = { guid: 'g', text: 'hello', offset: 0, total_length: 5, truncated: false };
+    mockRun.mockResolvedValue(data);
+    await expect(handleGetRecordText({ library: 'docs', guid: 'g' })).resolves.toEqual(data);
+  });
+
+  it('rejects max_chars above the cap', async () => {
+    await expect(handleGetRecordText({ library: 'docs', guid: 'g', max_chars: 100001 })).rejects.toThrow();
+  });
+
+  it('rejects max_chars of 0', async () => {
+    await expect(handleGetRecordText({ library: 'docs', guid: 'g', max_chars: 0 })).rejects.toThrow();
+  });
+
+  it('rejects a negative offset', async () => {
+    await expect(handleGetRecordText({ library: 'docs', guid: 'g', offset: -1 })).rejects.toThrow();
+  });
+
+  it('rejects missing guid', async () => {
+    await expect(handleGetRecordText({ library: 'docs' })).rejects.toThrow();
+  });
+
+  it('rejects unknown library', async () => {
+    await expect(handleGetRecordText({ library: 'nope', guid: 'g' })).rejects.toThrow('Unknown library');
   });
 });
 
@@ -188,7 +234,7 @@ describe('handleFindQuickenLinks', () => {
 });
 
 describe('recordTools', () => {
-  it('exports five tools', () => {
-    expect(recordTools).toHaveLength(5);
+  it('exports six tools', () => {
+    expect(recordTools).toHaveLength(6);
   });
 });
