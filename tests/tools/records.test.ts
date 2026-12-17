@@ -1,4 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 
 vi.mock('../../src/dispatcher.js', () => ({ run: vi.fn() }));
 
@@ -20,9 +23,9 @@ const fakeData = { records: [], total: 0 };
 describe('handleListRecords', () => {
   it('passes library path, empty folder_guid, default limit/offset', async () => {
     mockRun.mockResolvedValue(fakeData);
-    await handleListRecords({ library: 'main' });
+    await handleListRecords({ library: 'docs' });
     expect(mockRun).toHaveBeenCalledWith('list_records', [
-      expect.stringContaining('main.eflibrary'),
+      expect.stringContaining('docs.eflibrary'),
       '',
       '100',
       '0',
@@ -31,7 +34,7 @@ describe('handleListRecords', () => {
 
   it('passes folder_guid when provided', async () => {
     mockRun.mockResolvedValue(fakeData);
-    await handleListRecords({ library: 'main', folder_guid: 'abc', limit: 10, offset: 20 });
+    await handleListRecords({ library: 'docs', folder_guid: 'abc', limit: 10, offset: 20 });
     expect(mockRun).toHaveBeenCalledWith('list_records', [
       expect.any(String),
       'abc',
@@ -48,22 +51,22 @@ describe('handleListRecords', () => {
 describe('handleGetRecord', () => {
   it('passes library path and guid', async () => {
     mockRun.mockResolvedValue({});
-    await handleGetRecord({ library: 'main', guid: 'test-guid' });
+    await handleGetRecord({ library: 'docs', guid: 'test-guid' });
     expect(mockRun).toHaveBeenCalledWith('get_record', [
-      expect.stringContaining('main.eflibrary'),
+      expect.stringContaining('docs.eflibrary'),
       'test-guid',
     ]);
   });
 
   it('rejects missing guid', async () => {
-    await expect(handleGetRecord({ library: 'main' })).rejects.toThrow();
+    await expect(handleGetRecord({ library: 'docs' })).rejects.toThrow();
   });
 });
 
 describe('handleSearch', () => {
   it('passes query and defaults', async () => {
     mockRun.mockResolvedValue(fakeData);
-    await handleSearch({ library: 'main', query: 'taxes' });
+    await handleSearch({ library: 'docs', query: 'taxes' });
     expect(mockRun).toHaveBeenCalledWith('search', [
       expect.any(String),
       'taxes',
@@ -76,7 +79,7 @@ describe('handleSearch', () => {
 describe('handleSearchByTags', () => {
   it('passes JSON-encoded tags', async () => {
     mockRun.mockResolvedValue(fakeData);
-    await handleSearchByTags({ library: 'main', tags: ['2024', 'receipt'] });
+    await handleSearchByTags({ library: 'docs', tags: ['2024', 'receipt'] });
     expect(mockRun).toHaveBeenCalledWith('search_by_tags', [
       expect.any(String),
       '["2024","receipt"]',
@@ -86,7 +89,7 @@ describe('handleSearchByTags', () => {
   });
 
   it('rejects empty tags array', async () => {
-    await expect(handleSearchByTags({ library: 'main', tags: [] })).rejects.toThrow();
+    await expect(handleSearchByTags({ library: 'docs', tags: [] })).rejects.toThrow();
   });
 });
 
@@ -103,39 +106,39 @@ describe('handleFindQuickenLinks', () => {
   };
   const roof = {
     guid: 'g3',
-    title: 'Roof Repair Invoice',
+    title: 'Repair Invoice',
     note_text: 'Quicken QTX006381: 2025-08-21 · Visa · Example Dental · -185.00',
   };
 
-  it('reads main and archive by default and matches tokens across both', async () => {
+  it('reads the configured libraries by default and matches tokens across both', async () => {
     mockRun
       .mockResolvedValueOnce({ records: [dentist, twoCharges] })
       .mockResolvedValueOnce({ records: [roof] });
     const result = await handleFindQuickenLinks({ tokens: ['QTX006381', 'QTX008557'] });
     expect(mockRun).toHaveBeenCalledTimes(2);
-    expect(mockRun).toHaveBeenNthCalledWith(1, 'find_quicken_links', [expect.stringContaining('main.eflibrary')]);
+    expect(mockRun).toHaveBeenNthCalledWith(1, 'find_quicken_links', [expect.stringContaining('docs.eflibrary')]);
     expect(mockRun).toHaveBeenNthCalledWith(2, 'find_quicken_links', [expect.stringContaining('archive.eflibrary')]);
     expect(result).toEqual({
       results: [
         {
           token: 'QTX006381',
           records: [
-            { library: 'main', ...dentist },
+            { library: 'docs', ...dentist },
             { library: 'archive', ...roof },
           ],
         },
-        { token: 'QTX008557', records: [{ library: 'main', ...twoCharges }] },
+        { token: 'QTX008557', records: [{ library: 'docs', ...twoCharges }] },
       ],
     });
   });
 
   it('matches whole tokens only', async () => {
     mockRun.mockResolvedValue({ records: [twoCharges] });
-    const result = await handleFindQuickenLinks({ tokens: ['QTX008557', 'QTX0085570', 'QTX000855'], libraries: ['main'] });
+    const result = await handleFindQuickenLinks({ tokens: ['QTX008557', 'QTX0085570', 'QTX000855'], libraries: ['docs'] });
     expect(result).toEqual({
       results: [
-        { token: 'QTX008557', records: [{ library: 'main', ...twoCharges }] },
-        { token: 'QTX0085570', records: [{ library: 'main', ...twoCharges }] },
+        { token: 'QTX008557', records: [{ library: 'docs', ...twoCharges }] },
+        { token: 'QTX0085570', records: [{ library: 'docs', ...twoCharges }] },
         { token: 'QTX000855', records: [] },
       ],
     });
@@ -143,7 +146,7 @@ describe('handleFindQuickenLinks', () => {
 
   it('returns each token once, in input order, with empty records when unmatched', async () => {
     mockRun.mockResolvedValue({ records: [] });
-    const result = await handleFindQuickenLinks({ tokens: ['QTX000002', 'QTX000001', 'QTX000002'], libraries: ['main'] });
+    const result = await handleFindQuickenLinks({ tokens: ['QTX000002', 'QTX000001', 'QTX000002'], libraries: ['docs'] });
     expect(result).toEqual({
       results: [
         { token: 'QTX000002', records: [] },
@@ -163,8 +166,24 @@ describe('handleFindQuickenLinks', () => {
   });
 
   it('rejects an unknown library before reading any notes', async () => {
-    await expect(handleFindQuickenLinks({ tokens: ['QTX006381'], libraries: ['main', 'nope'] })).rejects.toThrow('Unknown library');
+    await expect(handleFindQuickenLinks({ tokens: ['QTX006381'], libraries: ['docs', 'nope'] })).rejects.toThrow('Unknown library');
     expect(mockRun).not.toHaveBeenCalled();
+  });
+
+  it('reads every known library when the config names no quickenLinkLibraries', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ef-config-'));
+    const file = path.join(dir, 'libraries.json');
+    fs.writeFileSync(file, JSON.stringify({ libraries: { a: '/tmp/a.eflibrary', b: '/tmp/b.eflibrary' } }));
+    const saved = process.env.EAGLEFILER_LIBRARIES;
+    process.env.EAGLEFILER_LIBRARIES = file;
+    try {
+      mockRun.mockResolvedValue({ records: [] });
+      await handleFindQuickenLinks({ tokens: ['QTX006381'] });
+      expect(mockRun).toHaveBeenNthCalledWith(1, 'find_quicken_links', ['/tmp/a.eflibrary']);
+      expect(mockRun).toHaveBeenNthCalledWith(2, 'find_quicken_links', ['/tmp/b.eflibrary']);
+    } finally {
+      process.env.EAGLEFILER_LIBRARIES = saved;
+    }
   });
 });
 

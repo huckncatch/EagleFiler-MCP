@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { run } from '../dispatcher.js';
-import { resolveLibrary } from '../libraries.js';
+import { resolveLibrary, loadConfig } from '../libraries.js';
 
 const ListRecordsInput = z.object({
   library: z.string(),
@@ -30,13 +30,24 @@ const SearchByTagsInput = z.object({
 
 const FindQuickenLinksInput = z.object({
   tokens: z.array(z.string().regex(/^QTX\d{6,}$/, 'Token must be QTX and a zero-padded id, such as QTX006381')).min(1).max(1000),
-  libraries: z.array(z.string()).min(1).optional().default(['main', 'archive']),
+  libraries: z.array(z.string()).min(1).optional(),
 });
 
 type NotedRecord = { guid: string; title: string; note_text: string };
 
+function defaultQuickenLinkLibraries(): string[] {
+  const { libraries, quickenLinkLibraries } = loadConfig();
+  if (quickenLinkLibraries.length > 0) return quickenLinkLibraries;
+  const names = Object.keys(libraries);
+  if (names.length === 0) {
+    throw new Error('No libraries given, and the library config names none. Pass libraries.');
+  }
+  return names;
+}
+
 export async function handleFindQuickenLinks(args: unknown) {
-  const { tokens, libraries } = FindQuickenLinksInput.parse(args);
+  const { tokens, libraries: given } = FindQuickenLinksInput.parse(args);
+  const libraries = given ?? defaultQuickenLinkLibraries();
   const uniqueTokens = [...new Set(tokens)];
   const paths = libraries.map((library) => resolveLibrary(library));
 
@@ -125,7 +136,7 @@ export const recordTools = [
       type: 'object',
       properties: {
         tokens: { type: 'array', items: { type: 'string', pattern: '^QTX\\d{6,}$' }, minItems: 1, maxItems: 1000, description: 'Quicken link tokens, such as QTX006381' },
-        libraries: { type: 'array', items: { type: 'string' }, minItems: 1, default: ['main', 'archive'], description: 'Short library names or full paths to search (default: main and archive)' },
+        libraries: { type: 'array', items: { type: 'string' }, minItems: 1, description: 'Short library names or full paths to search (default: quickenLinkLibraries in the library config, else every known library)' },
       },
       required: ['tokens'],
     },

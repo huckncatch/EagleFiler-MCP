@@ -1,0 +1,8 @@
+{
+  "libraries": {
+    "docs": "~/EagleFiler/docs/docs.eflibrary",
+    "archive": "/Volumes/Data/EagleFiler/archive/archive.eflibrary",
+    "scratch": "/tmp/scratch.eflibrary"
+  },
+  "quickenLinkLibraries": ["docs", "archive"]
+}
