@@ -106,7 +106,7 @@ describe('handleFindQuickenLinks', () => {
   };
   const roof = {
     guid: 'g3',
-    title: 'Roof Repair Invoice',
+    title: 'Repair Invoice',
     note_text: 'Quicken QTX006381: 2025-08-21 · Visa · Example Dental · -185.00',
   };
 
