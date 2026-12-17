@@ -68,6 +68,7 @@ Without the file, the map is empty. All tools accept a short name from the map (
 | ---- | ----------- |
 | `list_records` | List records in a library root or folder, with pagination |
 | `get_record` | Get full details of a record by GUID (metadata, tags, note, file path, URL) |
+| `get_record_text` | Get the text of a record's file (PDF, text, RTF, HTML, web archive, e-mail) as EagleFiler extracts it; returns at most `max_chars` (default 20000) from `offset` |
 | `search` | Full-text search of the whole library; supports EagleFiler query syntax including `tag:tagname`. Runs in the background when EagleFiler's Always Search All Records is on; otherwise brings EagleFiler to the front and selects the library's Records source |
 | `search_by_tags` | Find records matching ALL specified tags (AND semantics) |
 | `find_quicken_links` | Find the records whose notes hold each of a list of Quicken link tokens (`QTX006381`), in one call; returns each record's note text. Searches the config's `quickenLinkLibraries` by default and keeps EagleFiler in the background |
@@ -112,7 +113,8 @@ src/
   dispatcher.ts     # runs osascript with a named script + argv
   tools/
     libraries.ts    # list_libraries, open_library
-    records.ts      # list_records, get_record, search, search_by_tags, find_quicken_links
+    records.ts      # list_records, get_record, get_record_text, search,
+                    # search_by_tags, find_quicken_links
     metadata.ts     # set_tags, set_note, append_note, flag_record, set_label, mark_read,
                     # rename_record, list_tags, tag_records, rename_tag
     import.ts       # import_url, import_text, import_file, add_folder, move_record,

@@ -14,6 +14,13 @@ const GetRecordInput = z.object({
   guid: z.string(),
 });
 
+const GetRecordTextInput = z.object({
+  library: z.string(),
+  guid: z.string(),
+  max_chars: z.number().int().min(1).max(100000).optional().default(20000),
+  offset: z.number().int().min(0).optional().default(0),
+});
+
 const SearchInput = z.object({
   library: z.string(),
   query: z.string(),
@@ -74,6 +81,11 @@ export async function handleGetRecord(args: unknown) {
   return run('get_record', [resolveLibrary(library), guid]);
 }
 
+export async function handleGetRecordText(args: unknown) {
+  const { library, guid, max_chars, offset } = GetRecordTextInput.parse(args);
+  return run('get_record_text', [resolveLibrary(library), guid, String(max_chars), String(offset)]);
+}
+
 export async function handleSearch(args: unknown) {
   const { library, query, limit, offset } = SearchInput.parse(args);
   return run('search', [resolveLibrary(library), query, String(limit), String(offset)]);
@@ -109,6 +121,21 @@ export const recordTools = [
       properties: {
         library: { type: 'string', description: 'Short library name or full path' },
         guid: { type: 'string', description: 'Record GUID' },
+      },
+      required: ['library', 'guid'],
+    },
+  },
+  {
+    name: 'get_record_text',
+    description:
+      'Get the text contents of a record\'s file, as EagleFiler extracts it for its index (PDF, plain and rich text, HTML, web archive, e-mail). Returns at most max_chars characters from offset: { guid, text, offset, total_length, truncated }. When truncated is true, call again with offset + text length to read on. A file with no text (an image, a scanned PDF without OCR) returns empty text. Folders are refused.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        library: { type: 'string', description: 'Short library name or full path' },
+        guid: { type: 'string', description: 'Record GUID' },
+        max_chars: { type: 'integer', default: 20000, minimum: 1, maximum: 100000, description: 'Max characters to return (1–100000)' },
+        offset: { type: 'integer', default: 0, minimum: 0, description: 'Number of characters to skip' },
       },
       required: ['library', 'guid'],
     },
